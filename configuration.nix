@@ -47,9 +47,8 @@
 
     settings = {
       PubkeyAuthentication = true;
-      PasswordAuthentication = false;
+      PasswordAuthentication = true;
       KbdInteractiveAuthentication = false;
-      AuthenticationMethods = "publickey";
       PermitRootLogin = "no";
     };
   };
