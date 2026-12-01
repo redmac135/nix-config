@@ -55,9 +55,6 @@
 
   services.tailscale = {
     enable = true;
-
-    # Tailscale SSH
-    extraSetFlags = ["--ssh"];
   };
 
   # NixOS owns the Cloudflare Tunnel service; `cloudflared service install`
