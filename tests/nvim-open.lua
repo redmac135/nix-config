@@ -7,6 +7,13 @@ local function run()
 	assert(vim.lsp.config.rust_analyzer.cmd[1] == vim.env.NVIM_RUST_ANALYZER)
 	-- Force the slow-start case: enter insert mode before enabling the server.
 	vim.lsp.enable("rust_analyzer", false)
+	-- rust-analyzer answers completion with no items until it has loaded the
+	-- Cargo workspace, and nvim-cmp does not re-ask while the typed prefix
+	-- still matches. Slow runners can lose that race, so wait for quiescence.
+	local quiescent = false
+	vim.lsp.handlers["experimental/serverStatus"] = function(_, status)
+		quiescent = status.quiescent
+	end
 	assert(
 		vim.wait(5000, function()
 			return #vim.lsp.get_clients({ name = "rust_analyzer" }) == 0
@@ -28,6 +35,12 @@ local function run()
 			end
 		end, 50),
 		"rust-analyzer did not initialize and attach"
+	)
+	assert(
+		vim.wait(60000, function()
+			return quiescent
+		end, 100),
+		"rust-analyzer did not finish loading the workspace"
 	)
 	-- Separate keystrokes allow Neovim to deliver TextChangedI for each one.
 	for _, char in ipairs({ ".", "o", "r" }) do
@@ -140,7 +153,12 @@ vim.api.nvim_create_autocmd("VimEnter", {
 		local function step()
 			local ok, delay = coroutine.resume(thread)
 			if not ok then
-				io.stderr:write(debug.traceback(thread, delay) .. "\n")
+				local message = debug.traceback(thread, delay) .. "\n"
+				local file = io.open(vim.env.NVIM_TEST_ERROR, "w")
+				if file then
+					file:write(message)
+					file:close()
+				end
 				vim.cmd.cquit(1)
 			elseif coroutine.status(thread) == "dead" then
 				vim.cmd("qa!")
