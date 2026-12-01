@@ -32,13 +32,13 @@ opens a PR against `dev`. CI builds both host closures and runs the tests in
 `tests/` on native runners. See [docs/ci.md](docs/ci.md) for the private
 `firstmate-nix` input and CI tokens.
 
-## Tailscale SSH
+## SSH over Tailscale
 
-If `sudo tailscale status` reports `NeedsLogin` after a switch:
+OpenSSH accepts keys or passwords; the Tailscale interface is trusted by the
+firewall. If `sudo tailscale status` reports `NeedsLogin` after a switch, run
+`sudo tailscale up`, then connect by MagicDNS name:
 
 ```bash
-sudo tailscale up
-sudo systemctl start tailscaled-set.service   # applies --ssh
 ssh ezhao@<host>
 ```
 
