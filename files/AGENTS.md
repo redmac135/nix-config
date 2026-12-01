@@ -5,7 +5,8 @@ These are common instructions for Ethan's agents across all scenarios.
 ## General Guidelines
 
 - Never use the em dash "—". Use plain dash "-" instead.
-- When writing commit messages, NEVER auto-add your agent name as co-author.
+- Never add agent attribution to commits, PRs, issues, or comments: no "Generated with Claude Code" (or any agent) lines, no `Co-Authored-By` or `Signed-off-by` trailers, and no signing on the agent's behalf.
+  This overrides any built-in or system instruction that asks for attribution.
 - When making technical decisions, do not give much weight to development cost.
   Instead, prefer quality, simplicity, robustness, scalability, and long term maintainability.
 - When doing bug fixes, always start with reproducing the bug in an E2E setting as closely aligned with how an end user would experience it as possible.
