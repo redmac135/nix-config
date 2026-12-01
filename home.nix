@@ -69,6 +69,7 @@ in {
 
     # https://github.com/numtide/llm-agents.nix
     llmAgents.codex
+    llmAgents.claude-code
     llmAgents.opencode
     herdr
     piAgent
