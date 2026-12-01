@@ -33,9 +33,14 @@ printf 'local value = 42\n' > "$tmp/project/example.lua"
 # A broken PATH shim must not shadow the Nix-managed server.
 printf '#!/bin/sh\necho shim-invoked > "$HOME/shim-invoked"\nexit 1\n' > "$tmp/bin/rust-analyzer"
 chmod +x "$tmp/bin/rust-analyzer"
-export PATH="$tmp/bin:$cargo/bin:$rustc/bin:$rustfmt/bin:$PATH" NVIM_TEST_PROJECT="$tmp/project"
+export PATH="$tmp/bin:$cargo/bin:$rustc/bin:$rustfmt/bin:$PATH" NVIM_TEST_PROJECT="$tmp/project" NVIM_TEST_ERROR="$tmp/error.log"
 # A real terminal is needed for TextChangedI and the completion popup to behave
 # as they do interactively. script(1) supplies a disposable pseudo-terminal.
-( cd "$tmp/project" && printf -v command '%q ' "$nvim" --cmd 'set background=dark' -i NONE -n src/main.rs -c "luafile $ROOT/tests/nvim-open.lua" && TERM=xterm-256color script -q -e -c "$command" /dev/null > "$tmp/terminal.log" ) || { tr '\r' '\n' < "$tmp/terminal.log" >&2; exit 1; }
+( cd "$tmp/project" && printf -v command '%q ' "$nvim" --cmd 'set background=dark' -i NONE -n src/main.rs -c "luafile $ROOT/tests/nvim-open.lua" && TERM=xterm-256color script -q -e -c "$command" /dev/null > "$tmp/terminal.log" ) || {
+  # The terminal log is raw screen output; show it only if Lua left no error.
+  if [[ -s $tmp/error.log ]]; then cat "$tmp/error.log" >&2; else tr '\r' '\n' < "$tmp/terminal.log" >&2; fi
+  tail -n 40 "$XDG_STATE_HOME/nvim/lsp.log" >&2 2>/dev/null || true
+  exit 1
+}
 [[ ! -e "$HOME/shim-invoked" ]]
 echo 'Neovim representative file-opening tests passed'
