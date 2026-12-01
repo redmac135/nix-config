@@ -9,26 +9,10 @@ case $configuration in
   *) echo "usage: $0 [onhandwsl|pancakewsl]" >&2; exit 2 ;;
 esac
 
-packages=$(nix eval --json --impure --expr "
-  let h = (builtins.getFlake (toString ./.)).nixosConfigurations.${configuration}.config.home-manager.users.ezhao;
-  in map (p: p.pname or p.name) h.home.packages
-")
-python3 -c 'import json,sys
-packages=json.loads(sys.argv[1])
-names = {p for p in packages}
-assert "python3" in names and "gnupg" in names, "mise runtime packages are missing"
-' "$packages"
-
-python_pkg=$(nix eval --raw --impure --expr "
-  let h = (builtins.getFlake (toString ./.)).nixosConfigurations.${configuration}.config.home-manager.users.ezhao;
-      matches = builtins.filter (p: (p.pname or \"\") == \"python3\") h.home.packages;
-  in (builtins.elemAt matches 0).outPath
-")
-python_out=$(nix build --no-link --print-out-paths "$python_pkg")
-test -x "$python_out/bin/python"
-
-profile=$(nix build --no-link --print-out-paths --impure \
+# mise's source fallbacks need these from the Home Manager profile.
+profile=$(nix build --no-link --print-out-paths \
   ".#nixosConfigurations.${configuration}.config.home-manager.users.ezhao.home.path")
+test -x "$profile/bin/python"
 test -f "$profile/include/zlib.h"
 test -f "$profile/include/openssl/opensslv.h"
 test -x "$profile/bin/gpg"
@@ -36,7 +20,7 @@ test -x "$profile/bin/gcc"
 test -x "$profile/bin/make"
 test -x "$profile/bin/pkg-config"
 
-mise=$(nix build --no-link --print-out-paths nixpkgs#mise)
+mise=$(nix build --no-link --print-out-paths ".#nixosConfigurations.${configuration}.pkgs.mise")
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/mise-install.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 cp files/mise/config.toml "$tmp/config.toml"
@@ -53,7 +37,7 @@ cd "$tmp"
 nixos_stub=0
 for loader in /lib/ld-linux*; do
   [[ $(readlink -f "$loader") == *stub-ld* ]] && nixos_stub=1
- done
+done
 if ((nixos_stub)) && [[ ! -e /run/current-system/sw/share/nix-ld/lib/ld.so ]]; then
   echo 'mise runtime install skipped: nix-ld is not active in this host generation'
 else

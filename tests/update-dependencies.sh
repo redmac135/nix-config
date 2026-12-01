@@ -30,7 +30,7 @@ git -C "$fixture" config user.name test
 git -C "$fixture" add .
 git -C "$fixture" commit -qm initial
 
-env PATH="$fixture/bin:$PATH" NPM_PACKAGES_UPDATE_REPO_ROOT="$fixture" GITHUB_TOKEN=test-token TEST_EXPECT_TOKEN=test-token \
+env PATH="$fixture/bin:$PATH" UPDATE_DEPENDENCIES_REPO_ROOT="$fixture" GITHUB_TOKEN=test-token TEST_EXPECT_TOKEN=test-token \
   "$fixture/scripts/update-dependencies" >/dev/null
 [[ $(sed -n '1p' "$fixture/update.log") == 'no-mistakes update' ]]
 [[ $(sed -n '2p' "$fixture/update.log") == 'flake update' ]]
@@ -38,12 +38,12 @@ env PATH="$fixture/bin:$PATH" NPM_PACKAGES_UPDATE_REPO_ROOT="$fixture" GITHUB_TO
 git -C "$fixture" diff --check
 
 : > "$fixture/update.log"
-env -u GITHUB_TOKEN PATH="$fixture/bin:$PATH" NPM_PACKAGES_UPDATE_REPO_ROOT="$fixture" \
+env -u GITHUB_TOKEN PATH="$fixture/bin:$PATH" UPDATE_DEPENDENCIES_REPO_ROOT="$fixture" \
   "$fixture/scripts/update-dependencies" >/dev/null
 [[ $(wc -l < "$fixture/update.log") == 2 ]]
 
 : > "$fixture/update.log"
-if env PATH="$fixture/bin:$PATH" NPM_PACKAGES_UPDATE_REPO_ROOT="$fixture" GITHUB_TOKEN=test-token TEST_EXPECT_TOKEN=test-token TEST_FAIL_UPDATE=1 \
+if env PATH="$fixture/bin:$PATH" UPDATE_DEPENDENCIES_REPO_ROOT="$fixture" GITHUB_TOKEN=test-token TEST_EXPECT_TOKEN=test-token TEST_FAIL_UPDATE=1 \
   "$fixture/scripts/update-dependencies" >"$fixture/output" 2>&1; then
   echo 'expected updater failure' >&2
   exit 1

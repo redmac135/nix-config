@@ -58,40 +58,34 @@
           {
             nixpkgs.overlays = [
               firstmate-nix.overlays.default
-              (
-                final: prev:
-                  {
-                    llmAgents = llm-agents.packages.${prev.stdenv.hostPlatform.system};
-                    treehouse =
-                      treehouse.packages.${prev.stdenv.hostPlatform.system}
-                      // {
-                        # Upstream's TestPruneSkipsUnmergedCommit is flaky in
-                        # sandboxed closure builds; its package is tested upstream.
-                        default = treehouse.packages.${prev.stdenv.hostPlatform.system}.default.overrideAttrs {
-                          doCheck = false;
-                        };
-                      };
-                  }
-                  // import ./packages/no-mistakes.nix {
-                    inherit (final) lib;
-                    pkgs = final;
-                  }
-              )
+              overlay
             ];
           }
         ];
       };
+
+    overlay = final: prev: let
+      system = final.stdenv.hostPlatform.system;
+      llmAgents = llm-agents.packages.${system};
+    in {
+      llmAgents =
+        llmAgents
+        // {
+          # Run Pi on Node instead of a Bun-compiled binary.
+          pi = llmAgents.pi.override {useBun = false;};
+        };
+      # Upstream's TestPruneSkipsUnmergedCommit is flaky in sandboxed closure
+      # builds; its package is tested upstream.
+      treehouse = treehouse.packages.${system}.default.overrideAttrs {doCheck = false;};
+      noMistakes = final.callPackage ./packages/no-mistakes.nix {};
+    };
   in {
     packages = nixpkgs.lib.genAttrs systems (system: let
-      pkgs = import nixpkgs {inherit system;};
-    in
-      import ./packages/no-mistakes.nix {
-        inherit pkgs;
-        lib = pkgs.lib;
-      }
-      // {
-        nix-update = pkgs.nix-update;
-      });
+      pkgs = nixpkgs.legacyPackages.${system};
+    in {
+      noMistakes = pkgs.callPackage ./packages/no-mistakes.nix {};
+      inherit (pkgs) nix-update;
+    });
 
     nixosConfigurations = {
       onhandwsl = mkNixos "aarch64-linux" "onhandwsl";
@@ -100,7 +94,7 @@
 
     devShells = nixpkgs.lib.genAttrs systems (system: {
       tauri = let
-        pkgs = import nixpkgs {inherit system;};
+        pkgs = nixpkgs.legacyPackages.${system};
       in
         pkgs.mkShell {
           nativeBuildInputs = with pkgs; [
