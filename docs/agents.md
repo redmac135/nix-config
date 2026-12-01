@@ -9,6 +9,7 @@
 | Claude Code | `~/.claude/CLAUDE.md` imports `~/.AGENTS.md` | `configuration.nix` sets `claude-md-and-agents-md` so project `AGENTS.md` loads next to `CLAUDE.md` |
 | Codex | `~/.codex/AGENTS.md` | |
 | Pi | `~/.pi/agent/AGENTS.md` | |
+| OpenCode | `~/.config/opencode/AGENTS.md` | |
 
 Project `AGENTS.md` files still load through each tool's normal discovery. If
 `CODEX_HOME` or `PI_CODING_AGENT_DIR` is customized, put the file there too.
