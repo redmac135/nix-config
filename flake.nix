@@ -37,16 +37,13 @@
       "x86_64-linux"
     ];
 
-    mkNixos = system: osName:
+    mkNixos = system: hostName:
       nixpkgs.lib.nixosSystem {
         inherit system;
         modules = [
           nixos-wsl.nixosModules.default
           ./configuration.nix
-          {
-            networking.hostName = osName;
-            system.nixos.distroName = osName;
-          }
+          {networking.hostName = hostName;}
 
           home-manager.nixosModules.home-manager
           {
