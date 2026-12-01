@@ -3,8 +3,7 @@
 set -Eeuo pipefail
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-REPO_ROOT=${NPM_PACKAGES_UPDATE_REPO_ROOT:-$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)}
-NIX_COMMAND=${NPM_PACKAGES_UPDATE_NIX_COMMAND:-nix}
+REPO_ROOT=${UPDATE_DEPENDENCIES_REPO_ROOT:-$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)}
 
 fail() {
   echo "update-dependencies: $*" >&2
@@ -13,14 +12,14 @@ fail() {
 
 cd "$REPO_ROOT"
 [[ -f $REPO_ROOT/flake.nix ]] || fail "flake.nix does not exist in $REPO_ROOT"
-command -v "$NIX_COMMAND" >/dev/null 2>&1 || fail "Nix is required"
+command -v nix >/dev/null 2>&1 || fail "Nix is required"
 
-if ! "$NIX_COMMAND" run .#nix-update -- noMistakes --flake \
+if ! nix run .#nix-update -- noMistakes --flake \
   --override-filename packages/no-mistakes.nix \
   --use-github-releases; then
   fail "no-mistakes update failed; for GitHub API rate limits, set GITHUB_TOKEN or wait for the limit to reset (also check token validity)"
 fi
-"$NIX_COMMAND" flake update
+nix flake update
 git diff --check || fail "generated diff has whitespace errors"
 
 echo "Updated no-mistakes and flake inputs. Review with git diff."

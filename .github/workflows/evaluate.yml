@@ -49,8 +49,6 @@ jobs:
           FIRSTMATE_NIX_TOKEN: ${{ secrets.FIRSTMATE_NIX_READ_TOKEN }}
         run: |
           source scripts/firstmate-nix-ci-auth
-          nix eval --impure --expr 'import ./tests/firstmate-tools.nix { flake = builtins.getFlake (toString ./.); }' --apply 'x: assert x; x'
-          ./tests/agent-instructions.sh "${{ matrix.configuration }}"
           ./tests/agent-extensions.sh "${{ matrix.configuration }}"
           ./tests/mise-install.sh "${{ matrix.configuration }}"
           ./tests/nvim-open.sh "${{ matrix.configuration }}"

@@ -3,10 +3,7 @@
   config,
   pkgs,
   ...
-}: let
-  herdr = pkgs.llmAgents.herdr;
-  piAgent = pkgs.llmAgents.pi.override {useBun = false;};
-in {
+}: {
   home.username = "ezhao";
   home.homeDirectory = "/home/ezhao";
   home.stateVersion = "26.05";
@@ -38,7 +35,6 @@ in {
     zlib.dev
     openssl.dev
     gnupg
-    mise
     uv
 
     # Language Servers (LSPs)
@@ -72,11 +68,11 @@ in {
     llmAgents.codex
     llmAgents.claude-code
     llmAgents.opencode
-    herdr
-    piAgent
+    llmAgents.herdr
+    llmAgents.pi
 
     # kunchenguid
-    treehouse.default
+    treehouse
     noMistakes
     firstmateTools.gh-axi
     firstmateTools.chrome-devtools-axi
@@ -97,7 +93,6 @@ in {
         name = "Ethan Zhao";
         email = "ethan.yzhao@outlook.com";
       };
-      core.editor = "neovim";
       color.ui = true;
       push.autoSetupRemote = true;
       pull.rebase = true;
@@ -110,6 +105,7 @@ in {
   programs.neovim = {
     enable = true;
     defaultEditor = true;
+    vimAlias = true;
     extraPackages = [pkgs.copilot-language-server];
     # Avoid rustup/mise shims shadowing the Nix-provided language server.
     extraWrapperArgs = ["--set" "NVIM_RUST_ANALYZER" (lib.getExe pkgs.rust-analyzer)];
@@ -184,6 +180,11 @@ in {
     );
   };
 
+  programs.mise = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
@@ -218,7 +219,6 @@ in {
     };
 
     shellAliases = {
-      vim = "nvim";
       cls = "clear";
       ll = "ls -la --color=auto";
       lzd = "lazydocker";
@@ -229,13 +229,10 @@ in {
     };
 
     sessionVariables = {
-      EDITOR = "nvim";
       MANPAGER = "nvim +Man!";
     };
 
     initContent = ''
-      eval "$(mise activate zsh)"
-
       # Autosuggestions strategy
       ZSH_AUTOSUGGEST_STRATEGY=(history completion)
       ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
@@ -262,27 +259,31 @@ in {
   home.file.".codex/AGENTS.md".source = ./files/AGENTS.md;
   home.file.".pi/agent/AGENTS.md".source = ./files/AGENTS.md;
 
-  home.activation.installAgentExtensions = lib.hm.dag.entryAfter ["writeBoundary"] ''
-    if ! ${herdr}/bin/herdr integration status | ${pkgs.gnugrep}/bin/grep -Fq 'pi: current'; then
-      run ${herdr}/bin/herdr integration install pi
-    fi
+  home.activation.installAgentExtensions = let
+    herdr = lib.getExe pkgs.llmAgents.herdr;
+    pi = pkgs.llmAgents.pi;
+  in
+    lib.hm.dag.entryAfter ["writeBoundary"] ''
+      if ! ${herdr} integration status | ${pkgs.gnugrep}/bin/grep -Fq 'pi: current'; then
+        run ${herdr} integration install pi
+      fi
 
-    pi_agent_dir="''${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
-    pi_settings="$pi_agent_dir/settings.json"
-    if ! ${pkgs.jq}/bin/jq -e --arg packageName '@ygncode/pi-web' '
-      any(.packages[]?;
-        if type == "string" then
-          . == ("npm:" + $packageName) or startswith("npm:" + $packageName + "@")
-        else
-          (.source // "") as $source |
-          $source == ("npm:" + $packageName) or ($source | startswith("npm:" + $packageName + "@"))
-        end
-      )
-    ' "$pi_settings" >/dev/null 2>&1; then
-      # Pi spawns npm, and pi-web's installer downloads its binary with curl.
-      # The installer also records PATH for its service, which needs pi itself.
-      PATH="${lib.makeBinPath [pkgs.nodejs pkgs.curl piAgent]}:$PATH" \
-        run ${piAgent}/bin/pi install npm:@ygncode/pi-web@beta
-    fi
-  '';
+      pi_agent_dir="''${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
+      pi_settings="$pi_agent_dir/settings.json"
+      if ! ${pkgs.jq}/bin/jq -e --arg packageName '@ygncode/pi-web' '
+        any(.packages[]?;
+          if type == "string" then
+            . == ("npm:" + $packageName) or startswith("npm:" + $packageName + "@")
+          else
+            (.source // "") as $source |
+            $source == ("npm:" + $packageName) or ($source | startswith("npm:" + $packageName + "@"))
+          end
+        )
+      ' "$pi_settings" >/dev/null 2>&1; then
+        # Pi spawns npm, and pi-web's installer downloads its binary with curl.
+        # The installer also records PATH for its service, which needs pi itself.
+        PATH="${lib.makeBinPath [pkgs.nodejs pkgs.curl pi]}:$PATH" \
+          run ${lib.getExe pi} install npm:@ygncode/pi-web@beta
+      fi
+    '';
 }
