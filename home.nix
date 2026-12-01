@@ -258,6 +258,7 @@
   home.file.".claude/CLAUDE.md".text = "@~/.AGENTS.md\n";
   home.file.".codex/AGENTS.md".source = ./files/AGENTS.md;
   home.file.".pi/agent/AGENTS.md".source = ./files/AGENTS.md;
+  home.file.".config/opencode/AGENTS.md".source = ./files/AGENTS.md;
 
   home.activation.installAgentExtensions = let
     herdr = lib.getExe pkgs.llmAgents.herdr;
