@@ -30,6 +30,7 @@ in {
     bubblewrap
     cloudflared
     esptool
+    # Build and verification deps for runtimes installed by mise
     python3
     gcc
     gnumake
