@@ -3,7 +3,16 @@
   config,
   pkgs,
   ...
-}: {
+}: let
+  mcpServers = {
+    cloudflare.url = "https://mcp.cloudflare.com/mcp";
+    cloudflare-bindings.url = "https://bindings.mcp.cloudflare.com/mcp";
+    cloudflare-builds.url = "https://builds.mcp.cloudflare.com/mcp";
+    cloudflare-docs.url = "https://docs.mcp.cloudflare.com/mcp";
+    cloudflare-observability.url = "https://observability.mcp.cloudflare.com/mcp";
+    supabase.url = "https://mcp.supabase.com/mcp";
+  };
+in {
   home.username = "ezhao";
   home.homeDirectory = "/home/ezhao";
   home.stateVersion = "26.05";
@@ -67,7 +76,6 @@
     # https://github.com/numtide/llm-agents.nix
     llmAgents.opencode
     llmAgents.herdr
-    llmAgents.pi
 
     # kunchenguid
     treehouse
@@ -251,35 +259,45 @@
   # Coding agents
   # ---------------------------------------------------------------------------
 
-  # Remote MCP servers shared by Claude Code and Codex. Each one signs in with
+  # MCP servers shared by Claude Code, Codex, and Pi. Each one signs in with
   # OAuth on first use, so no secrets live in this file.
-  programs.mcp = {
-    enable = true;
-    servers = {
-      cloudflare.url = "https://mcp.cloudflare.com/mcp";
-      cloudflare-bindings.url = "https://bindings.mcp.cloudflare.com/mcp";
-      cloudflare-builds.url = "https://builds.mcp.cloudflare.com/mcp";
-      cloudflare-docs.url = "https://docs.mcp.cloudflare.com/mcp";
-      cloudflare-observability.url = "https://observability.mcp.cloudflare.com/mcp";
-      supabase.url = "https://mcp.supabase.com/mcp";
-    };
-  };
-
+  # Claude Code: /mcp. Codex: codex mcp login <name>. Pi: /mcp or pi mcp login <name>.
   programs.claude-code = {
     enable = true;
     package = pkgs.llmAgents.claude-code;
-    enableMcpIntegration = true;
+    inherit mcpServers;
     context = "@~/.AGENTS.md\n";
   };
 
   programs.codex = {
     enable = true;
     package = pkgs.llmAgents.codex;
-    enableMcpIntegration = true;
+    settings.mcp_servers = mcpServers;
     # Codex writes model choices and project trust levels to config.toml.
     mutableSettings = true;
     context = ./files/AGENTS.md;
   };
+
+  programs.pi-coding-agent = {
+    enable = true;
+    package = pkgs.llmAgents.pi;
+    context = ./files/AGENTS.md;
+  };
+
+  # Pi has no Home Manager MCP option, and /mcp and `pi mcp add` write to
+  # mcp.json, so merge the declared servers into it like Codex's config.toml.
+  # Declared fields win; other servers and Pi's per-server toggles are kept.
+  home.activation.piMcpServers = lib.hm.dag.entryAfter ["linkGeneration"] (
+    lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "json";
+      empty = "{}";
+      mode = "600";
+      path = "${config.programs.pi-coding-agent.configDir}/mcp.json";
+      staticSettings = (pkgs.formats.json {}).generate "pi-mcp.json" {mcpServers = mcpServers;};
+      jqOperation = "$dynamic * $static";
+    }
+  );
 
   # ---------------------------------------------------------------------------
   # Files
@@ -287,7 +305,6 @@
 
   xdg.configFile."mise/config.toml".source = ./files/mise/config.toml;
   home.file.".AGENTS.md".source = ./files/AGENTS.md;
-  home.file.".pi/agent/AGENTS.md".source = ./files/AGENTS.md;
   home.file.".config/opencode/AGENTS.md".source = ./files/AGENTS.md;
 
   home.activation.installAgentExtensions = let
