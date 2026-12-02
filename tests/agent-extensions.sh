@@ -15,7 +15,9 @@ activation=$(nix eval --raw "$ROOT#nixosConfigurations.${configuration}.config.h
 [[ $activation == *'pi_agent_dir='* ]]
 fragment="pi_agent_dir=${activation#*pi_agent_dir=}"
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# The test replaces PATH below, so resolve rm now for the EXIT trap.
+rm_bin=$(command -v rm)
+trap '"$rm_bin" -rf "$tmp"' EXIT
 export HOME="$tmp" PI_CODING_AGENT_DIR="$tmp/agent"
 mkdir -p "$PI_CODING_AGENT_DIR"
 

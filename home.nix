@@ -65,8 +65,6 @@
     wrangler
 
     # https://github.com/numtide/llm-agents.nix
-    llmAgents.codex
-    llmAgents.claude-code
     llmAgents.opencode
     llmAgents.herdr
     llmAgents.pi
@@ -250,13 +248,45 @@
   programs.home-manager.enable = true;
 
   # ---------------------------------------------------------------------------
+  # Coding agents
+  # ---------------------------------------------------------------------------
+
+  # Remote MCP servers shared by Claude Code and Codex. Each one signs in with
+  # OAuth on first use, so no secrets live in this file.
+  programs.mcp = {
+    enable = true;
+    servers = {
+      cloudflare.url = "https://mcp.cloudflare.com/mcp";
+      cloudflare-bindings.url = "https://bindings.mcp.cloudflare.com/mcp";
+      cloudflare-builds.url = "https://builds.mcp.cloudflare.com/mcp";
+      cloudflare-docs.url = "https://docs.mcp.cloudflare.com/mcp";
+      cloudflare-observability.url = "https://observability.mcp.cloudflare.com/mcp";
+      supabase.url = "https://mcp.supabase.com/mcp";
+    };
+  };
+
+  programs.claude-code = {
+    enable = true;
+    package = pkgs.llmAgents.claude-code;
+    enableMcpIntegration = true;
+    context = "@~/.AGENTS.md\n";
+  };
+
+  programs.codex = {
+    enable = true;
+    package = pkgs.llmAgents.codex;
+    enableMcpIntegration = true;
+    # Codex writes model choices and project trust levels to config.toml.
+    mutableSettings = true;
+    context = ./files/AGENTS.md;
+  };
+
+  # ---------------------------------------------------------------------------
   # Files
   # ---------------------------------------------------------------------------
 
   xdg.configFile."mise/config.toml".source = ./files/mise/config.toml;
   home.file.".AGENTS.md".source = ./files/AGENTS.md;
-  home.file.".claude/CLAUDE.md".text = "@~/.AGENTS.md\n";
-  home.file.".codex/AGENTS.md".source = ./files/AGENTS.md;
   home.file.".pi/agent/AGENTS.md".source = ./files/AGENTS.md;
   home.file.".config/opencode/AGENTS.md".source = ./files/AGENTS.md;
 
