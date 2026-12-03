@@ -49,6 +49,7 @@ jobs:
           FIRSTMATE_NIX_TOKEN: ${{ secrets.FIRSTMATE_NIX_READ_TOKEN }}
         run: |
           source scripts/firstmate-nix-ci-auth
+          ./tests/firstmate-tools.sh "${{ matrix.configuration }}"
           ./tests/agent-extensions.sh "${{ matrix.configuration }}"
           ./tests/mise-install.sh "${{ matrix.configuration }}"
           ./tests/nvim-open.sh "${{ matrix.configuration }}"
