@@ -1,5 +1,23 @@
 # Coding agents
 
+## Firstmate tools
+
+Both hosts install the Firstmate universal tools (Node.js, Git, GitHub CLI,
+no-mistakes, gh-axi, chrome-devtools-axi, tasks-axi and quota-axi), plus
+ripgrep, Chromium, curl, jq, Treehouse, Herdr, tmux and the optional
+lavish-axi and chrome-devtools-mcp. The tmux and Herdr backends are supplied;
+other backends are not provisioned. In particular, cmux and Orca are macOS
+applications, not Linux WSL packages. Firstmate itself and its runtime setup,
+GitHub authentication, browser access and any feature-specific configuration
+remain separate. Chromium's session variable does not guarantee that a
+non-interactive worker inherits it; verify browser access in that environment.
+
+The npm tools come from the pinned `firstmate-nix` input; see [CI](ci.md) for
+updates. `tests/firstmate-tools.sh <host>` checks the evaluated home profile,
+not actual runtime compatibility or authentication. Firstmate's own bootstrap
+checks versions and capabilities when it starts. The Nix Node.js is available
+without running `mise install`; an activated mise Node.js may take precedence.
+
 ## Shared instructions
 
 `files/AGENTS.md` is installed as the global instructions for every agent:

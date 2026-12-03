@@ -29,7 +29,10 @@ in {
     # Core
     git
     fd
-    ripgrep # required for neovim search / telescope
+    ripgrep # required for agent search and Neovim
+    nodejs # Firstmate's universal toolchain (also available without mise)
+    curl
+    tmux # Firstmate's default runtime backend
     chromium
     lazygit
     lazydocker
