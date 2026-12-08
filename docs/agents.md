@@ -36,7 +36,8 @@ Project `AGENTS.md` files still load through each tool's normal discovery. If
 
 `mcpServers` at the top of `home.nix` lists the remote MCP servers shared by
 Claude Code, Codex, and Pi: Cloudflare (API, bindings, builds, docs,
-observability) and Supabase. Add a server there to give it to all three.
+observability), Supabase, and [Resend](https://resend.com/docs/mcp-server).
+Add a server there to give it to all three.
 
 | Agent | Where the servers go | Sign in |
 | --- | --- | --- |
@@ -51,7 +52,10 @@ trusted projects, servers added with `pi mcp add`, servers turned off in Pi's
 those two files.
 
 Every server except `cloudflare-docs` uses OAuth, so no secrets live in the
-repository.
+repository. Resend's hosted MCP server is `https://mcp.resend.com/mcp`; sign in
+with Resend when prompted by the client. The official integration also offers
+optional [Resend agent skills](https://github.com/resend/resend-skills), which
+are separate from this MCP server configuration.
 
 ## Pi
 
