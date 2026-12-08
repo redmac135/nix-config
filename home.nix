@@ -11,6 +11,7 @@
     cloudflare-docs.url = "https://docs.mcp.cloudflare.com/mcp";
     cloudflare-observability.url = "https://observability.mcp.cloudflare.com/mcp";
     supabase.url = "https://mcp.supabase.com/mcp";
+    resend.url = "https://mcp.resend.com/mcp";
   };
 in {
   home.username = "ezhao";
