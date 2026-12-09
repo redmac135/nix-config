@@ -18,6 +18,24 @@ not actual runtime compatibility or authentication. Firstmate's own bootstrap
 checks versions and capabilities when it starts. The Nix Node.js is available
 without running `mise install`; an activated mise Node.js may take precedence.
 
+## Antigravity CLI
+
+`llmAgents.antigravity-cli` installs Google's [Antigravity CLI](https://antigravity.google/cli)
+as `agy`, from the pinned `llm-agents.nix` input. That package wraps Google's
+official release tarballs for x86_64 and aarch64 Linux, pinned by hash. The
+binary is proprietary. Google's own `curl | bash` installer, which self-updates
+a copy in `~/.local/bin`, is not used here: update through
+`scripts/update-dependencies`, and remove any stray `~/.local/bin/agy` that
+would shadow the Nix one.
+
+Sign in is manual and not configured here: run `agy` and sign in with a Google
+account, or use a Gemini API key (`modelProvider: "gemini"` and
+`GEMINI_API_KEY`; personal accounts only). Google's [plans page](https://antigravity.google/docs/plans)
+lists a $0 individual tier with a weekly-refreshed baseline quota and Gemini 4
+Hydrogen only; Google AI Pro and Ultra add 5-hour quotas and more models.
+Limits and terms can change, and Workspace and enterprise accounts follow
+other terms.
+
 ## Shared instructions
 
 `files/AGENTS.md` is installed as the global instructions for every agent:

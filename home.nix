@@ -80,6 +80,7 @@ in {
     # https://github.com/numtide/llm-agents.nix
     llmAgents.opencode
     llmAgents.herdr
+    llmAgents.antigravity-cli # `agy`, proprietary; see docs/agents.md
 
     # kunchenguid
     treehouse
