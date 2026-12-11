@@ -44,6 +44,7 @@ in {
     python3
     gcc
     gnumake
+    cmake
     pkg-config
     zlib.dev
     openssl.dev
