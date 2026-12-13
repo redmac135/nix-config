@@ -10,7 +10,7 @@ esac
 
 # Compare derivation paths, not names or the invoking user's PATH. This checks
 # the actual Home Manager profile on both architectures without activating it.
-FM_TEST_ROOT=$ROOT FM_TEST_HOST=$configuration nix eval --impure --json --expr '
+gh_package=$(FM_TEST_ROOT=$ROOT FM_TEST_HOST=$configuration nix build --impure --no-link --print-out-paths --expr '
   let
     flake = builtins.getFlake (builtins.getEnv "FM_TEST_ROOT");
     host = flake.nixosConfigurations.${builtins.getEnv "FM_TEST_HOST"};
@@ -23,7 +23,8 @@ FM_TEST_ROOT=$ROOT FM_TEST_HOST=$configuration nix eval --impure --json --expr '
       inherit (firstmateTools) gh-axi chrome-devtools-axi chrome-devtools-mcp lavish-axi tasks-axi quota-axi;
     };
     missing = builtins.filter (name: !(builtins.elem required.${name}.drvPath installed)) (builtins.attrNames required);
-  in if missing == [] then true else throw "Missing Firstmate profile packages: ${builtins.concatStringsSep ", " missing}"
-' | grep -qx true
+  in if missing == [] then pkgs.gh else throw "Missing Firstmate profile packages: ${builtins.concatStringsSep ", " missing}"
+')
 
-echo "Firstmate profile packages present for $configuration"
+"$gh_package/bin/gh" api --help | grep -E '^[[:space:]]+--slurp' >/dev/null
+echo "Firstmate profile packages present and gh api --slurp available for $configuration"

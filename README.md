@@ -15,8 +15,8 @@ cd nix-config
 sudo nixos-rebuild switch --flake .#<host>
 ```
 
-Rerun the same `nixos-rebuild` command after any config change. After the
-first switch, run `mise install` to install the runtimes in
+For updates to an existing host, follow the [host update runbook](docs/host-updates.md).
+After the first switch, run `mise install` to install the runtimes in
 `files/mise/config.toml`.
 
 ## Update dependencies
@@ -60,6 +60,7 @@ sudo systemctl daemon-reload
 ## More docs
 
 - [docs/windows.md](docs/windows.md): WezTerm and `.wslconfig` on the Windows side
+- [docs/host-updates.md](docs/host-updates.md): preflight, staged updates, and verification
 - [docs/neovim.md](docs/neovim.md): Copilot, Rust, and the Neovim test
 - [docs/agents.md](docs/agents.md): shared agent instructions and Pi setup
 - [docs/ci.md](docs/ci.md): CI secrets and the dependency updater
