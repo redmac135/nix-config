@@ -75,12 +75,14 @@
       # builds; its package is tested upstream.
       treehouse = treehouse.packages.${system}.default.overrideAttrs {doCheck = false;};
       noMistakes = final.callPackage ./packages/no-mistakes.nix {};
+      infinitary = final.callPackage ./packages/infinitary.nix {};
     };
   in {
     packages = nixpkgs.lib.genAttrs systems (system: let
       pkgs = nixpkgs.legacyPackages.${system};
     in {
       noMistakes = pkgs.callPackage ./packages/no-mistakes.nix {};
+      infinitary = pkgs.callPackage ./packages/infinitary.nix {};
       inherit (pkgs) nix-update;
     });
 
