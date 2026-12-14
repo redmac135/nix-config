@@ -36,6 +36,9 @@ local function run()
 		end, 50),
 		"rust-analyzer did not initialize and attach"
 	)
+	-- LSP navigation maps are buffer-local to LSP buffers.
+	assert(vim.fn.maparg("gd", "n", false, true).buffer == 1, "gd not mapped after LSP attach")
+	assert(vim.fn.maparg("gr", "n", false, true).buffer == 1, "gr not mapped after LSP attach")
 	assert(
 		vim.wait(60000, function()
 			return quiescent

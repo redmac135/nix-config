@@ -24,6 +24,20 @@ vim.keymap.set("n", "<leader>gr", vim.lsp.buf.references, { desc = "Find Referen
 -- Jump to type definition
 vim.keymap.set("n", "<leader>gt", vim.lsp.buf.type_definition, { desc = "Type Definition", noremap = true })
 
+-- Standard LSP navigation, buffer-local so native gd/gr work without a server
+vim.api.nvim_create_autocmd("LspAttach", {
+	callback = function(args)
+		local function map(lhs, fn, desc)
+			vim.keymap.set("n", lhs, fn, { buffer = args.buf, desc = desc })
+		end
+		map("gd", vim.lsp.buf.definition, "Go to Definition")
+		map("gD", vim.lsp.buf.declaration, "Go to Declaration")
+		map("gr", vim.lsp.buf.references, "Find References")
+		map("gI", vim.lsp.buf.implementation, "Go to Implementation")
+		map("gy", vim.lsp.buf.type_definition, "Go to Type Definition")
+	end,
+})
+
 -- Rename symbol
 vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename Symbol", noremap = true })
 
