@@ -7,20 +7,15 @@ NixOS-WSL configuration for two hosts, with Home Manager integrated:
 
 ## Install and rebuild
 
-On a fresh machine, get Git and GitHub CLI first with `nix-shell -p git gh`, then:
+On a fresh machine, get git first with `nix-shell -p git`, then:
 
 ```bash
 git clone https://github.com/redmac135/nix-config.git
 cd nix-config
-bash scripts/rebuild switch --flake .#<host>
+sudo nixos-rebuild switch --flake .#<host>
 ```
 
-The wrapper runs the entire rebuild under sudo, using the invoking user's existing
-GitHub CLI login for the private `firstmate-nix` input. Run `gh auth login` as
-your normal user first if needed. It does not persist credentials in root's Git
-configuration or the Nix store.
-
-For staged updates to an existing host, follow the [host update runbook](docs/host-updates.md).
+For updates to an existing host, follow the [host update runbook](docs/host-updates.md).
 After the first switch, run `mise install` to install the runtimes in
 `files/mise/config.toml`.
 
