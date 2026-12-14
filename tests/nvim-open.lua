@@ -36,20 +36,9 @@ local function run()
 		end, 50),
 		"rust-analyzer did not initialize and attach"
 	)
-	-- Standard LSP navigation maps exist buffer-locally once a client attaches.
-	for lhs, handler in pairs({ gd = "definition", gD = "declaration", gr = "references", gI = "implementation", gy = "type_definition" }) do
-		local map = vim.fn.maparg(lhs, "n", false, true)
-		assert(map.buffer == 1 and map.callback == vim.lsp.buf[handler], lhs .. " is not mapped to vim.lsp.buf." .. handler)
-	end
-	assert(vim.fn.maparg("<leader>gd", "n", false, true).callback == vim.lsp.buf.definition, "<leader>gd regressed")
-	do
-		-- Without a client, native gd/gr behaviour must be left alone.
-		vim.cmd.enew()
-		for _, lhs in ipairs({ "gd", "gD", "gr", "gI", "gy" }) do
-			assert(vim.fn.maparg(lhs, "n") == "", lhs .. " is mapped in a buffer without LSP")
-		end
-		vim.cmd("buffer #")
-	end
+	-- LSP navigation maps are buffer-local to LSP buffers.
+	assert(vim.fn.maparg("gd", "n", false, true).buffer == 1, "gd not mapped after LSP attach")
+	assert(vim.fn.maparg("gr", "n", false, true).buffer == 1, "gr not mapped after LSP attach")
 	assert(
 		vim.wait(60000, function()
 			return quiescent

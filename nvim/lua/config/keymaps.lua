@@ -24,35 +24,17 @@ vim.keymap.set("n", "<leader>gr", vim.lsp.buf.references, { desc = "Find Referen
 -- Jump to type definition
 vim.keymap.set("n", "<leader>gt", vim.lsp.buf.type_definition, { desc = "Type Definition", noremap = true })
 
--- Standard LSP navigation. Buffer-local so Neovim's native gd/gD/gr behaviour
--- is untouched in buffers without an attached language server.
-local lsp_navigation = {
-	{ "gd", "definition", "Go to Definition" },
-	{ "gD", "declaration", "Go to Declaration" },
-	{ "gr", "references", "Find References" },
-	{ "gI", "implementation", "Go to Implementation" },
-	{ "gy", "type_definition", "Go to Type Definition" },
-}
-local lsp_navigation_group = vim.api.nvim_create_augroup("lsp_navigation_keymaps", { clear = true })
+-- Standard LSP navigation, buffer-local so native gd/gr work without a server
 vim.api.nvim_create_autocmd("LspAttach", {
-	group = lsp_navigation_group,
 	callback = function(args)
-		for _, map in ipairs(lsp_navigation) do
-			vim.keymap.set("n", map[1], vim.lsp.buf[map[2]], { buffer = args.buf, desc = map[3] })
+		local function map(lhs, fn, desc)
+			vim.keymap.set("n", lhs, fn, { buffer = args.buf, desc = desc })
 		end
-	end,
-})
-vim.api.nvim_create_autocmd("LspDetach", {
-	group = lsp_navigation_group,
-	callback = function(args)
-		local remaining = vim.tbl_filter(function(client)
-			return client.id ~= args.data.client_id
-		end, vim.lsp.get_clients({ bufnr = args.buf }))
-		if #remaining == 0 then
-			for _, map in ipairs(lsp_navigation) do
-				pcall(vim.keymap.del, "n", map[1], { buffer = args.buf })
-			end
-		end
+		map("gd", vim.lsp.buf.definition, "Go to Definition")
+		map("gD", vim.lsp.buf.declaration, "Go to Declaration")
+		map("gr", vim.lsp.buf.references, "Find References")
+		map("gI", vim.lsp.buf.implementation, "Go to Implementation")
+		map("gy", vim.lsp.buf.type_definition, "Go to Type Definition")
 	end,
 })
 
