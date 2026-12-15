@@ -1,6 +1,5 @@
 {
   lib,
-  config,
   pkgs,
   ...
 }: {
@@ -38,11 +37,13 @@
     ];
   };
 
-  # usbipd-wsl invokes modprobe when attaching USB devices from Windows.
-  environment.systemPackages = [pkgs.kmod] ++ lib.optionals (config.networking.hostName == "pancakewsl") [pkgs.infinitary];
+  environment.systemPackages = with pkgs; [
+    kmod # usbipd-wsl invokes modprobe when attaching USB devices from Windows.
+    infinitary
+  ];
 
   # Infinitary registers its secret-approval policy through the system profile.
-  security.polkit.enable = lib.mkIf (config.networking.hostName == "pancakewsl") true;
+  security.polkit.enable = true;
 
   # Enable Docker daemon at system level
   virtualisation.docker.enable = true;
