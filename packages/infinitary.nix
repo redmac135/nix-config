@@ -1,6 +1,6 @@
-# Adapted from Infinitary's v0.8.18 packaging/linux/nix/package.nix.in (MIT).
+# Adapted from Infinitary's v0.8.19 packaging/linux/nix/package.nix.in (MIT).
 # Release checksums: infinitary-labs/homebrew-tap, infinitary-builds.json,
-# commit 30a2451e58863a60ca52dd2a65e9c24b8e0d9f0b.
+# commit c924f24ae6273e51f86180efe450318d06ca51e4.
 {
   lib,
   stdenv,
@@ -43,16 +43,16 @@
   libxcb,
   libxshmfence,
 }: let
-  version = "0.8.18";
+  version = "0.8.19";
   sources = {
     x86_64-linux = {
       arch = "amd64";
-      sha256 = "93189fc4cbda3e65a76cc8b585542e2c179472516ef18fd1f5c410731a0a8c3a";
+      sha256 = "8884ba00f44db432d361c50e57fd92599630845707bdc5ce315e4d95cfa5e159";
       muslLibc = "libc.musl-x86_64.so.1";
     };
     aarch64-linux = {
       arch = "arm64";
-      sha256 = "854046a6c33066c268fca2814127387a946ada606842aeaa3d90063759df04d5";
+      sha256 = "df31e93c6e07b335c844d37a1336c1aa3f064044cd2a787f4ee1c1990c58b491";
       muslLibc = "libc.musl-aarch64.so.1";
     };
   };
