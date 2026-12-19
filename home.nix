@@ -47,6 +47,7 @@ in {
     cmake
     pkg-config
     zlib.dev
+    openssl
     openssl.dev
     gnupg
     uv

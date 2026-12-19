@@ -52,5 +52,6 @@ jobs:
           ./tests/firstmate-tools.sh "${{ matrix.configuration }}"
           ./tests/agent-extensions.sh "${{ matrix.configuration }}"
           ./tests/mise-install.sh "${{ matrix.configuration }}"
+          ./tests/openssl.sh "${{ matrix.configuration }}"
           ./tests/nvim-open.sh "${{ matrix.configuration }}"
           ./tests/time-zone.sh "${{ matrix.configuration }}"
