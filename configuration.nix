@@ -23,6 +23,8 @@
   wsl.enable = true;
   wsl.defaultUser = "ezhao";
 
+  time.timeZone = "America/Toronto";
+
   users.users.ezhao = {
     isNormalUser = true;
     extraGroups = [
